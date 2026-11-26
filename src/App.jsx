@@ -10,7 +10,7 @@ function App() {
   return (
     <>
     <div>
-      
+      <h1 className='bg-amber-900'>hello world</h1>
     </div>
       </>
   )
