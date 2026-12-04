@@ -1,25 +1,16 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import uploadMedia from "../../utils/mediaUpload";
-import { Await, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import api from "../../utils/api";
 import toast from "react-hot-toast";
-import { FiPlus } from "react-icons/fi";
+import { FiPlus, FiUploadCloud, FiImage } from "react-icons/fi";
+
+const inputClass = "w-full rounded-lg border border-secondary/15 bg-primary/60 px-3 py-2.5 text-sm text-secondary outline-none placeholder:text-secondary/40 focus:border-accent focus:bg-white transition-colors";
+const labelClass = "block mb-1.5 text-xs font-medium text-secondary/70";
+const cardClass = "bg-white rounded-2xl border border-secondary/10 shadow-sm p-5 sm:p-6";
+const cardTitle = "font-heading font-semibold text-lg text-secondary pb-3 mb-4 border-b border-secondary/10";
 
 export default function AdminAddProductPage(){
-//     {
-//   "productId": "PROD-012",
-//   "name": "Minimalist Women's Sunglasses",
-//   "altNames": ["Ladies Sunglasses", "Fashion Sunglasses"],
-//   "price": 2800,
-//   "labelledPrice": 3800,
-//   "description": "Trendy minimalist sunglasses with UV-protective lenses and a lightweight frame.",
-//   "images": ["/images/sunglasses-01.png", "/images/sunglasses-02.png"],
-//   "brand": "Elegance",
-//   "model": "Classic Shade",
-//   "category": "Fashion Accessories",
-//   "isAvailable": true,
-//   "stock": 19
-// }
 
 const [productId,setProductId]=useState("");
 const [name, setName] = useState("");
@@ -81,140 +72,238 @@ async function handleSave() {
             toast.error(error?.response?.data?.message || "Failed to add product. Please try again.")
     }
 }
-    
+
+    // Display-only helpers for the preview (no effect on saving)
+    const previews = useMemo(() => Array.from(images).map((f) => URL.createObjectURL(f)), [images]);
+    const discount = Number(labelledPrice) > Number(price) && Number(price) > 0
+        ? Math.round((1 - Number(price) / Number(labelledPrice)) * 100)
+        : 0;
+
     return(
-        <div className="w-full h-full flex flex-col ">
-            <div className="w-full flex justify-end ">
-            <div>
-                <button onClick={handleSave}
-                            to="/admin/addProducts"
-                            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium hover:opacity-90"
-                        >
-                           {isSaving?
-                           ("saving...")
-                           :(
-                           <>
-                           <FiPlus /> publish Product
-                           </>
-                        )} 
-             </button>
+        <div className="w-full h-full flex flex-col font-sans text-secondary">
+
+            {/* Page header */}
+            <div className="w-full flex items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 className="font-heading font-semibold text-xl">Add New Product</h2>
+                    <p className="text-xs text-secondary/60">Fill in the details below to publish a product to your store</p>
+                </div>
+                <button
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
+                >
+                    {isSaving ? ("saving...") : (
+                        <>
+                            <FiPlus /> publish Product
+                        </>
+                    )}
+                </button>
             </div>
-             
-            </div>
-              <div className="w-full flex flex-wrap bg-white shadow-2xl p-5 mt-8 rounded-lg">
-                
-                <div className="w-1/4   p-2">
-                    <label className="block mb-2 font-semibold">Product ID</label>
-                    <input className="border border-gray-300 rounded-md p-2 w-full"
-                        value={productId}
-                        onChange={(e)=>{setProductId(e.target.value)}}
-                    />
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+                {/* LEFT COLUMN */}
+                <div className="lg:col-span-2 flex flex-col gap-6">
+
+                    {/* Product Details */}
+                    <div className={cardClass}>
+                        <h3 className={cardTitle}>Product Details</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label className={labelClass}>Product ID</label>
+                                <input className={inputClass}
+                                    value={productId}
+                                    onChange={(e)=>{setProductId(e.target.value)}}
+                                />
+                            </div>
+                            <div className="sm:col-span-2">
+                                <label className={labelClass}>Name</label>
+                                <input className={inputClass}
+                                    value={name}
+                                    onChange={(e)=>{setName(e.target.value)}}
+                                />
+                            </div>
+                            <div className="sm:col-span-3">
+                                <label className={labelClass}>Alternative Names (comma separated)</label>
+                                <input className={inputClass}
+                                    value={altNames}
+                                    onChange={(e)=>{setAltNames(e.target.value)}}
+                                />
+                            </div>
+                            <div className="sm:col-span-1">
+                                <label className={labelClass}>Brand</label>
+                                <input className={inputClass}
+                                    value={brand}
+                                    onChange={(e)=>{setBrand(e.target.value);}}
+                                />
+                            </div>
+                            <div className="sm:col-span-2">
+                                <label className={labelClass}>Model</label>
+                                <input className={inputClass}
+                                    value={model}
+                                    onChange={(e)=>{setModel(e.target.value)}}
+                                />
+                            </div>
+                            <div className="sm:col-span-3">
+                                <label className={labelClass}>Description</label>
+                                <textarea rows={4} className={inputClass + " resize-y"}
+                                    value={description}
+                                    onChange={(e)=>{setDescription(e.target.value)}}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Product Images */}
+                    <div className={cardClass}>
+                        <h3 className={cardTitle}>Product Images</h3>
+
+                        <label className="flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-secondary/20 bg-primary/50 hover:border-accent/50 hover:bg-accent/5 transition-colors cursor-pointer py-8 px-4 text-center">
+                            <span className="w-10 h-10 rounded-full bg-white border border-secondary/10 text-accent flex items-center justify-center text-lg">
+                                <FiUploadCloud />
+                            </span>
+                            <span className="text-sm font-semibold">Drop product images here or click to browse</span>
+                            <span className="text-xs text-secondary/60">
+                                {images.length > 0 ? `${images.length} file(s) selected` : "PNG or JPG up to 5MB · Square 1:1 ratio recommended"}
+                            </span>
+                            <input type="file" multiple accept="image/*" className="hidden"
+                                onChange={
+                                    (e)=>{
+                                        setImages(e.target.files)
+                                    }
+                                }
+                            />
+                        </label>
+
+                        {previews.length > 0 && (
+                            <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 gap-3">
+                                {previews.map((src, index) => (
+                                    <div key={src} className={`relative aspect-square rounded-xl overflow-hidden border ${index === 0 ? "border-accent" : "border-secondary/10"} bg-primary`}>
+                                        <img src={src} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
+                                        {index === 0 && (
+                                            <span className="absolute left-2 bottom-2 text-[10px] font-semibold bg-accent text-white px-2 py-0.5 rounded-full">
+                                                Cover
+                                            </span>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Pricing */}
+                    <div className={cardClass}>
+                        <div className="flex items-center justify-between pb-3 mb-4 border-b border-secondary/10">
+                            <h3 className="font-heading font-semibold text-lg">Pricing &amp; Discount</h3>
+                            {discount > 0 && (
+                                <span className="text-xs font-semibold bg-accent text-white px-2.5 py-1 rounded-full">
+                                    -{discount}%
+                                </span>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className={labelClass}>Labelled Price (Rs.)</label>
+                                <input className={inputClass}
+                                    value={labelledPrice}
+                                    onChange={(e)=>{setLabelledPrice(e.target.value)}}
+                                />
+                            </div>
+                            <div>
+                                <label className={labelClass}>Price (Rs.)</label>
+                                <input className={inputClass}
+                                    value={price}
+                                    onChange={(e)=>{setPrice(e.target.value)}}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Inventory */}
+                    <div className={cardClass}>
+                        <h3 className={cardTitle}>Inventory</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className={labelClass}>Stock Quantity</label>
+                                <input className={inputClass}
+                                    value={stock}
+                                    onChange={(e)=>{setStock(e.target.value)}}
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div className="w-3/4   p-2">
-                    <label className="block mb-2 font-semibold">Name</label>
-                    <input className="border border-gray-300 rounded-md p-2 w-full"
-                        value={name}
-                        onChange={(e)=>{setName(e.target.value)}}
-                    />
-                </div>
-                <div className="w-full   p-2">
-                    <label className="block mb-2 font-semibold">Alternative Names (comma separated)</label>
-                    <input className="border border-gray-300 rounded-md p-2 w-full"
-                        value={altNames}
-                        onChange={(e)=>{setAltNames(e.target.value)}}
-                    />
-                </div>
-                <div className="w-1/4   p-2">
-                    <label className="block mb-2 font-semibold">Price</label>
-                    <input className="border border-gray-300 rounded-md p-2 w-full"
-                        value={price}
-                        onChange={(e)=>{setPrice(e.target.value)}}
-                    />
-                </div>
-                <div className="w-1/4   p-2">
-                    <label className="block mb-2 font-semibold">Labelled Price</label>
-                    <input className="border border-gray-300 rounded-md p-2 w-full"
-                        value={labelledPrice}
-                        onChange={(e)=>{setLabelledPrice(e.target.value)}}
-                    />
-                </div>
-                <div className="w-1/4   p-2">
-                    <label className="block mb-2 font-semibold">Category</label>
-                    <select
-                    value={category}
-                    onChange={
-                        (e)=>{
-                            setCategory(e.target.value);                            
-                        }                        
-                    } className="border border-gray-300 rounded-md p-2 w-full">
-                        <option value="Laptop" >Electronics</option>
-                        <option value="Mobile">Fashion</option>
-                        <option value="Headphones">Home & Kitchen</option>
-                        <option value="Camera">Beauty & Care</option>
-                        
-                        
-                      
-                    </select>
-                </div>
-                <div className="w-1/4   p-2">
-                    {/* images */}
-                    <label className="block mb-2 font-semibold">Images</label>
-                    <input type="file" multiple className="border border-gray-300 rounded-md p-2 w-full"
-                        onChange={
-                            (e)=>{
-                                setImages(e.target.files)
-                            }
-                        }
-                    />
-                </div>
-                <div className="w-full   p-2">
-                    <label className="block mb-2 font-semibold">Description</label>
-                    <textarea className="border border-gray-300 rounded-md p-2 w-full"
-                        value={description}
-                        onChange={(e)=>{setDescription(e.target.value)}}
-                    />
-                </div>
-                <div className="w-1/4   p-2">
-                    <label className="block mb-2 font-semibold">Brand</label>
-                    <input
-                        value={brand}
-                        onChange={
-                            (e)=>{
-                                setBrand(e.target.value);                            
-                            }
-                        } className="border border-gray-300 rounded-md p-2 w-full  ">
-                    </input>
-                </div>
-                <div className="w-1/4   p-2">
-                    <label className="block mb-2 font-semibold">Model</label>
-                    <input className="border border-gray-300 rounded-md p-2 w-full"
-                        value={model}
-                        onChange={(e)=>{setModel(e.target.value)}}
-                    />
-                </div>
-                <div className="w-1/4   p-2">
-                    <label className="block mb-2 font-semibold">Stock</label>
-                    <input className="border border-gray-300 rounded-md p-2 w-full"
-                        value={stock}
-                        onChange={(e)=>{setStock(e.target.value)}}
-                    />
-                </div>
-                {/* <div className="w-1/4   p-2 flex items-center">
-                    <label className="block mb-2 font-semibold mr-4">Available</label>
-                    <input type="checkbox" checked={isAvailable} onChange={(e)=>{setIsAvailable(e.target.checked)}} />
-                </div> */}
-                <div className="w-1/4   p-2 ">
-                    <label className="block mb-2 font-semibold ">Availability</label>
-                    <select
-                        value={isAvailable}
-                        onChange={
-                            (e)=>{
-                                setIsAvailable(e.target.value === "true");
-                            }
-                        } className="border border-gray-300 rounded-md p-2 w-full  ">
-                        <option className="bg-green-600 text-white font-semibold" value={true} >Available</option>
-                        <option className="bg-red-600 text-white font-semibold" value={false}>Not Available</option>
-                    </select>
+
+                {/* RIGHT COLUMN */}
+                <div className="flex flex-col gap-6 lg:sticky lg:top-0">
+
+                    {/* Organization */}
+                    <div className={cardClass}>
+                        <h3 className={cardTitle}>Organization</h3>
+                        <div className="flex flex-col gap-4">
+                            <div>
+                                <label className={labelClass}>Category</label>
+                                <select
+                                    value={category}
+                                    onChange={
+                                        (e)=>{
+                                            setCategory(e.target.value);
+                                        }
+                                    } className={inputClass}>
+                                    <option value="Laptop" >Electronics</option>
+                                    <option value="Mobile">Fashion</option>
+                                    <option value="Headphones">Home & Kitchen</option>
+                                    <option value="Camera">Beauty & Care</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className={labelClass}>Availability</label>
+                                <select
+                                    value={isAvailable}
+                                    onChange={
+                                        (e)=>{
+                                            setIsAvailable(e.target.value === "true");
+                                        }
+                                    } className={inputClass}>
+                                    <option value={true} >Available</option>
+                                    <option value={false}>Not Available</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Storefront Preview */}
+                    <div className={cardClass}>
+                        <h3 className={cardTitle}>Storefront Preview</h3>
+                        <div className="rounded-xl border border-secondary/10 p-3">
+                            <div className="relative aspect-square rounded-lg bg-primary overflow-hidden flex items-center justify-center">
+                                {discount > 0 && (
+                                    <span className="absolute left-2 top-2 z-10 text-[10px] font-semibold bg-accent text-white px-2 py-0.5 rounded-full">
+                                        -{discount}%
+                                    </span>
+                                )}
+                                {previews.length > 0 ? (
+                                    <img src={previews[0]} alt="Preview" className="w-full h-full object-cover" />
+                                ) : (
+                                    <FiImage className="text-4xl text-secondary/30" />
+                                )}
+                            </div>
+                            <p className="mt-3 text-sm font-semibold truncate">{name || "Product name"}</p>
+                            <p className="text-xs text-secondary/60 truncate">{brand || "Brand"}{model ? ` · ${model}` : ""}</p>
+                            <div className="mt-3 pt-3 border-t border-secondary/10 flex items-baseline gap-2">
+                                <span className="font-heading font-bold text-lg">Rs. {price || "0"}</span>
+                                {discount > 0 && (
+                                    <span className="text-xs text-secondary/50 line-through">Rs. {labelledPrice}</span>
+                                )}
+                            </div>
+                            <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${
+                                isAvailable ? "bg-green-50 text-green-600" : "bg-accent/10 text-accent"
+                            }`}>
+                                {isAvailable ? "Available" : "Not Available"}
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
