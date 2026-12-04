@@ -1,20 +1,23 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+
 import './App.css'
-import { ToastBar } from 'react-hot-toast'
+import { ToastBar, Toaster } from 'react-hot-toast'
+import { Route, Routes } from 'react-router-dom'
+import LoginRegisterPage from './pages/loginRegisterPage'
+import AdminPage from './pages/adminPage'
+
+
 
 function App() {
-  const [count, setCount] = useState(0)
+
 
   return (
-    <>
-    <div>
-      <ToastBar position='top-right'/>
-      <h1 className='bg-amber-900'>hello world</h1>
+    <div className='w-full h-screen flex justify-center bg-primary text-secondary font-heading'>
+      <Toaster position='top-right'/>
+      <Routes>
+        <Route path='/login_register/*' element={<LoginRegisterPage/>} />
+        <Route path="/admin/*" element={<AdminPage/>}/>
+      </Routes>
     </div>
-      </>
   )
 }
 
