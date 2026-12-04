@@ -6,6 +6,8 @@ import { Link } from "react-router-dom";
 import ProductDeleteModal from "../../components/productDeleteModal";
 import { FiPlus } from "react-icons/fi";
 
+
+
 export default function AdminProductPage(){
 
     const [products, setProducts] = useState([]);
@@ -176,7 +178,7 @@ export default function AdminProductPage(){
                                                 }}
                                             />
                                             <Link
-                                                //to="/admin/edit-product"
+                                                to="/admin/edit-product"
                                                 state={item}
                                             >
                                                 <BiEdit className="text-xl text-secondary/70 hover:text-accent cursor-pointer transition-colors" />
@@ -207,9 +209,13 @@ export default function AdminProductPage(){
                 <span className="text-sm text-secondary/70">Page {currentPage} of {totalPages}</span>
                 <button
                     onClick={() => {
+                        if(totalPages>currentPage){
                         setCurrentPage(currentPage + 1);
                         setIsProductsAreLoaded(false);
+                        }
+                        
                     }}
+                   
                     className="px-4 py-2 text-sm font-medium bg-accent text-white rounded-lg hover:opacity-90 transition-opacity duration-200"
                 >
                     Next

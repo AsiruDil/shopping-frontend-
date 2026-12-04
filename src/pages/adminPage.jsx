@@ -5,6 +5,7 @@ import {
 } from "react-icons/fi";
 import AdminProductPage from "./admin/AdminProductPage";
 import AdminAddProductPage from "./admin/AdminAddProductPage";
+import AdminEditProductPage from "./admin/AdminEditProductPage";
 
 export default function AdminPage() {
     return (
@@ -82,6 +83,7 @@ export default function AdminPage() {
                         <Route path="/flashDeals" element={<h1 className="font-heading font-bold text-2xl">Flash Deals Page</h1>} />
                         <Route path="/reviews" element={<h1 className="font-heading font-bold text-2xl">Reviews Page</h1>} />
                         <Route path="/addProducts" element={<AdminAddProductPage/>}/>
+                        <Route path="/edit-product" element={<AdminEditProductPage/>}/>
                     </Routes>
                 </main>
             </div>
