@@ -20,7 +20,7 @@ export default function AdminProductPage(){
         ()=>{
             if(!isProductsAreLoaded){
                 const token=localStorage.getItem("token");
-                api.get("/products/"+currentPage,{
+                api.get("/products/all/"+currentPage,{
                     headers:{
                         "Authorization":"Bearer " + token
                     }
