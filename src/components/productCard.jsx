@@ -1,9 +1,14 @@
 import { useState } from "react";
-import { FiHeart } from "react-icons/fi";
+import { FiHeart, FiShoppingCart } from "react-icons/fi";
 
 export default function ProductCard({ product }) {
-  console.log(product)
-  const [liked, setLiked] = useState(false);
+  
+    const discountPercentage = product.labelledPrice > product.price
+    ? Math.round(
+        ((product.labelledPrice - product.price) / product.labelledPrice) * 100
+      )
+    : 0;
+
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition">
@@ -13,16 +18,11 @@ export default function ProductCard({ product }) {
           alt={product.name}
           className="w-full h-full object-cover"
         />
-        <button
-          onClick={() => setLiked(!liked)}
-          aria-label="Add to wishlist"
-          className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center hover:scale-105 transition"
-        >
-          <FiHeart
-            size={14}
-            className={liked ? "text-accent fill-accent" : "text-secondary"}
-          />
-        </button>
+         {discountPercentage > 0 && (
+          <div className="absolute top-2 right-2 bg-accent text-white text-xs font-bold px-2 py-1 rounded-full shadow-sm">
+            {discountPercentage}%
+          </div>
+        )}
       </div>
       <div className="p-3">
         <h3 className="text-xs font-semibold text-secondary truncate">{product.name}</h3>

@@ -35,7 +35,7 @@ export default function ProductDeleteModal(props){
            }} className="cursor-pointer text-secondary/70 hover:text-accent transition-colors" />
            {
             isModalOpen&&
-            <div className="w-screen h-screen fixed top-0 left-0 z-50 flex bg-secondary/40 justify-center items-center px-4">
+            <div className="w-screen h-screen fixed top-0 left-0 z-100 flex bg-secondary/40 justify-center items-center px-4">
                     <div className="w-full max-w-[460px] bg-white flex flex-col items-center text-center rounded-2xl border border-secondary/10 shadow-xl p-6 font-sans">
                         <span className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center text-2xl mb-4">
                             <TbTrash />

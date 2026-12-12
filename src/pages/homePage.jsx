@@ -1,12 +1,18 @@
 import { useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { FiSearch, FiUser, FiHeart, FiShoppingBag, FiMenu, FiX } from "react-icons/fi";
+import { FiSearch, FiUser, FiHeart, FiShoppingBag, FiMenu, FiX, FiShoppingCart } from "react-icons/fi";
 import Home from "./home";
 import ProductOverViewPage from "./productOverViewPage";
+import CheckoutPage from "./chaeckOut";
+import { useCart } from "../context/CartContext";
+import CartPage from "./cart";
 
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+ const { cartCount } = useCart();
+    
+
 
   return (
     <div className="w-full min-h-screen bg-primary font-sans text-secondary">
@@ -58,17 +64,19 @@ export default function HomePage() {
             >
               <FiSearch size={20} />
             </button>
+            
+            {/* <Link to="/" aria-label="Wishlist" className="hidden sm:block hover:text-accent transition-colors">
+              <FiHeart size={20} />
+            </Link> */}
+            <Link to="/cart" aria-label="Cart" className="relative hover:text-accent transition-colors">
+              <FiShoppingCart size={20} />
+              <span className="absolute -top-2 -right-2 bg-accent text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
+               {cartCount}
+
+              </span>
+            </Link>
             <Link to="/" aria-label="Account" className="hover:text-accent transition-colors">
               <FiUser size={20} />
-            </Link>
-            <Link to="/" aria-label="Wishlist" className="hidden sm:block hover:text-accent transition-colors">
-              <FiHeart size={20} />
-            </Link>
-            <Link to="/" aria-label="Cart" className="relative hover:text-accent transition-colors">
-              <FiShoppingBag size={20} />
-              <span className="absolute -top-2 -right-2 bg-accent text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
-                2
-              </span>
             </Link>
           </div>
         </div>
@@ -115,6 +123,8 @@ export default function HomePage() {
           <Route path="/Beauty-care" element={<h1>Beauty-care page</h1>} />
           <Route path="/Sports" element={<h1>Sports page</h1>} />
         <Route path="/overview/:productId" element={<ProductOverViewPage/>}/>
+        <Route path="/cart" element={<CartPage/>}/>
+        <Route path="/checkout" element={<CheckoutPage/>}/>
         </Routes>
       </main>
     </div>
