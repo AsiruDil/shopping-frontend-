@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Route, Routes, useNavigate } from "react-router-dom";
 import {
     FiGrid, FiShoppingCart, FiPackage, FiUsers, FiZap, FiStar,
     FiSearch, FiPlus, FiShoppingBag, FiExternalLink,
@@ -6,8 +6,23 @@ import {
 import AdminProductPage from "./admin/AdminProductPage";
 import AdminAddProductPage from "./admin/AdminAddProductPage";
 import AdminEditProductPage from "./admin/AdminEditProductPage";
+import AdminOrdersPage from "./admin/AdminOrderPage";
+import AdminUserPage from "./admin/AdminUserPage";
+import AdminReviewPage from "./admin/adminReviewPage";
+import AdminOverviewPage from "./admin/AdminOverviewPage";
+import { useState } from "react";
+
+
 
 export default function AdminPage() {
+
+    const [isModalOpen,setIsModalOpen]=useState(false)
+const navigate=useNavigate();
+
+function handleLogout(){
+    localStorage.removeItem("token")
+    navigate("/");
+}
     return (
         <div className="w-full h-screen flex bg-primary font-sans text-secondary">
 
@@ -30,17 +45,18 @@ export default function AdminPage() {
                     <Link to="/admin/products" className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-secondary/70 hover:bg-accent/10 hover:text-accent"><FiPackage /> Products</Link>
                     <Link to="/admin/orders" className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-secondary/70 hover:bg-accent/10 hover:text-accent"><FiShoppingCart /> Orders</Link>
                     <Link to="/admin/customers" className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-secondary/70 hover:bg-accent/10 hover:text-accent"><FiUsers /> Customers</Link>
-                    <Link to="/admin/flashDeals" className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-secondary/70 hover:bg-accent/10 hover:text-accent"><FiZap /> Flash Deals</Link>
                     <Link to="/admin/reviews" className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-secondary/70 hover:bg-accent/10 hover:text-accent"><FiStar /> Reviews</Link>
                 </nav>
 
                 <div className="p-4 border-t border-secondary/10">
-                    <Link
-                        to="/"
-                        className="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-secondary/10 bg-primary text-sm font-medium hover:bg-secondary/5"
+                    <button onClick={()=>{
+                        setIsModalOpen(true)
+                    }}
+                       
+                        className="flex w-full items-center justify-center gap-2 py-2.5 rounded-lg border border-secondary/10 bg-primary text-sm font-medium hover:bg-secondary/5"
                     >
-                        <FiExternalLink /> View Storefront
-                    </Link>
+                         Sign Out
+                    </button>
                 </div>
             </aside>
 
@@ -76,17 +92,46 @@ export default function AdminPage() {
                 {/* Page content */}
                 <main className="flex-1 overflow-y-auto p-6">
                     <Routes>
-                        <Route path="/" element={<h1 className="font-heading font-bold text-2xl">Overview Page</h1>} />
+                        <Route path="/" element={<AdminOverviewPage/>} />
                         <Route path="/products" element={<AdminProductPage/>} />
-                        <Route path="/orders" element={<h1 className="font-heading font-bold text-2xl">Orders Page</h1>} />
-                        <Route path="/customers" element={<h1 className="font-heading font-bold text-2xl">Customers Page</h1>} />
-                        <Route path="/flashDeals" element={<h1 className="font-heading font-bold text-2xl">Flash Deals Page</h1>} />
-                        <Route path="/reviews" element={<h1 className="font-heading font-bold text-2xl">Reviews Page</h1>} />
+                        <Route path="/orders" element={<AdminOrdersPage/>} />
+                        <Route path="/customers" element={<AdminUserPage/>} />
+    
+                        <Route path="/reviews" element={<AdminReviewPage/>} />
                         <Route path="/addProducts" element={<AdminAddProductPage/>}/>
                         <Route path="/edit-product" element={<AdminEditProductPage/>}/>
                     </Routes>
                 </main>
             </div>
+       {isModalOpen && (
+	<div className="fixed top-0 left-0 w-screen h-screen z-50 bg-secondary/40 backdrop-blur-sm flex justify-center items-center p-4">
+		<div className="w-[380px] max-w-full bg-primary rounded-2xl shadow-xl p-6 font-sans text-secondary">
+			<div className="bg-white rounded-2xl shadow-sm p-5">
+				<h2 className="font-heading text-xl font-bold text-secondary">
+					Sign Out?
+				</h2>
+				<p className="text-sm text-gray-500 mt-2">
+					Are you sure you want to sign out?
+				</p>
+			</div>
+
+			<div className="flex justify-end gap-3 mt-4">
+				<button
+					className="px-5 py-2 bg-white border border-gray-200 text-secondary font-semibold rounded-lg shadow-sm hover:bg-gray-50 transition"
+					onClick={() => setIsModalOpen(false)}
+				>
+					Cancel
+				</button>
+				<button
+					className="px-6 py-2 bg-accent text-white font-semibold rounded-lg shadow-sm hover:opacity-90 transition"
+					onClick={handleLogout}
+				>
+					Confirm
+				</button>
+			</div>
+		</div>
+	</div>
+        )}
         </div>
     );
 }

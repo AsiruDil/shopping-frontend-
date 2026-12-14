@@ -7,6 +7,7 @@ import ProductCard from "../components/productCard";
 import ImageSlideShow from "../components/imageSlideShow";
 import getFormattedPrice from "../utils/price-format";
 import { useCart } from "../context/CartContext";
+import ProductReviews from "../components/productReviews";
 
 export default function ProductOverViewPage(){
     const { addToCart } = useCart();
@@ -147,6 +148,7 @@ export default function ProductOverViewPage(){
                         </div>
                     </div>
                 </div>
+                <ProductReviews productId={product.productId}/>
 
                 {/* Related products */}
                 <div className="w-full mt-12 pt-8 border-t border-gray-200">
