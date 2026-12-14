@@ -13,7 +13,7 @@ function App() {
 
 
   return (
-    <div className='w-full h-screen flex  bg-primary text-secondary font-heading'>
+    <div className='w-full min-h-screen flex  bg-primary text-secondary font-heading'>
       <Toaster position='top-right'/>
       <CartProvider>
       <Routes>

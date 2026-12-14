@@ -31,7 +31,7 @@ function SectionHeader({ title, to }) {
         to={to}
         className="text-[9px] md:text-[11px] font-semibold tracking-widest uppercase text-accent"
       >
-        View all
+        
       </Link>
     </div>
   );
@@ -71,15 +71,15 @@ export default function Home() {
       }
     },[isFlashDealsProductsAreLoaderd]);
 
-useEffect(() => {
-  const interval = setInterval(() => {
-    setCurrentHeroImage((prev) => 
-      (prev + 1) % heroImages.length
-    );
-  }, 5000);
+// useEffect(() => {
+//   const interval = setInterval(() => {
+//     setCurrentHeroImage((prev) => 
+//       (prev + 1) % heroImages.length
+//     );
+//   }, 5000);
 
-  return () => clearInterval(interval);
-}, []);
+//   return () => clearInterval(interval);
+// }, []);
 
   return (
     <div className="w-full bg-white">

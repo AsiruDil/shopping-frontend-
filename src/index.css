@@ -16,3 +16,8 @@
     --font-heading: "Poppins", sans-serif;
 }
 
+@layer base {
+  body {
+    background-color: var(--color-primary);
+  }
+}

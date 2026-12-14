@@ -1,21 +1,72 @@
-import { useState } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { FiSearch, FiUser, FiHeart, FiShoppingBag, FiMenu, FiX, FiShoppingCart } from "react-icons/fi";
 import Home from "./home";
 import ProductOverViewPage from "./productOverViewPage";
 import CheckoutPage from "./chaeckOut";
 import { useCart } from "../context/CartContext";
 import CartPage from "./cart";
+import SearchPage from "./seachPage";
+import ElectronicsPage from "./electronicsPage";
+import FashionPage from "./fashionPage";
+import KitchenPage from "./KItchenPage";
+import BeautyPage from "./beautyPage";
+import SportsPage from "./sportsPage";
+import ProfilePage from "./profilePage";
+import Footer from "../components/footer";
+import { jwtDecode } from "jwt-decode";
 
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+   const [search, setSearch] = useState("");
+   const [previousPage, setPreviousPage] = useState("/");
+  
+
  const { cartCount } = useCart();
-    
+    const navigate = useNavigate();
+  const location = useLocation();
+
+
+  
+ const token = localStorage.getItem("token");
+
+  const active = (path) =>
+  location.pathname === path ? "text-accent" : "";
+
+  useEffect(()=>{
+    if (location.pathname === "/search") {
+      const params = new URLSearchParams(location.search);
+      setSearch(params.get("q") || "");
+      
+    } else {
+      setSearch("");
+      setSearchOpen(false);
+    }
+  },[location.pathname, location.search])
+
+    function handleSearch(value) {
+
+    setSearch(value);
+
+    navigate(`/search?q=${encodeURIComponent(value)}`, {
+      replace: true
+    });
+
+  }
+
+  function hadnleOnlick(){
+
+    if(token==null){
+      navigate("/login_register/login")
+    }else{
+      navigate("/profile")
+    }
+  }
 
 
   return (
-    <div className="w-full min-h-screen bg-primary font-sans text-secondary">
+    <div className="w-full min-h-screen flex flex-col bg-primary font-sans text-secondary">
       {/* Top promo bar */}
       <div className="w-full h-[30px] bg-accent text-white text-xs flex items-center justify-center">
         Free shipping on orders over $99 · 30-day returns
@@ -35,13 +86,14 @@ export default function HomePage() {
             </button>
 
             <div className="hidden lg:flex items-center gap-6 text-sm font-medium">
-              <Link to="/" className="hover:text-accent transition-colors">Home</Link>
-              <Link to="/Flash-Deals" className="hover:text-accent transition-colors">Flash Deals</Link>
-              <Link to="/Electronics" className="hover:text-accent transition-colors">Electronics</Link>
-              <Link to="/Fashion" className="hover:text-accent transition-colors">Fashion</Link>
-              <Link to="/Home-Kitchen" className="hover:text-accent transition-colors">Kitchen</Link>
-              <Link to="/Beauty-care" className="hover:text-accent transition-colors">Beauty</Link>
-              <Link to="/Sports" className="hover:text-accent transition-colors">Sports</Link>
+            
+            <Link to="/" onClick={() => setSearchOpen(false)} className={`hover:text-accent transition-colors ${active("/")}`}>Home</Link>
+            <Link to="/search" onClick={() => setSearchOpen(false)} className={`hover:text-accent transition-colors ${active("/search")}`}>All</Link>
+            <Link to="/Electronics" onClick={() => setSearchOpen(false)} className={`hover:text-accent transition-colors ${active("/Electronics")}`}>Electronics</Link>
+            <Link to="/Fashion" onClick={() => setSearchOpen(false)} className={`hover:text-accent transition-colors ${active("/Fashion")}`}>Fashion</Link>
+            <Link to="/Home-Kitchen" onClick={() => setSearchOpen(false)} className={`hover:text-accent transition-colors ${active("/Home-Kitchen")}`}>Kitchen</Link>
+            <Link to="/Beauty-care" onClick={() => setSearchOpen(false)} className={`hover:text-accent transition-colors ${active("/Beauty-care")}`}>Beauty</Link>
+            <Link to="/Sports" onClick={() => setSearchOpen(false) } className={`hover:text-accent transition-colors ${active("/Sports")}`}>Sports</Link>
             </div>
           </div>
 
@@ -58,7 +110,15 @@ export default function HomePage() {
           {/* Right: Icons */}
           <div className="flex items-center justify-end gap-8 flex-1">
             <button
-              onClick={() => setSearchOpen(!searchOpen)}
+               onClick={() => {
+        if (!searchOpen) {
+            setPreviousPage(location.pathname);
+            setSearchOpen(true);
+        } else {
+            setSearchOpen(false);
+            navigate(previousPage);
+        }
+    }}
               aria-label="Search"
               className="hover:text-accent transition-colors"
             >
@@ -75,9 +135,10 @@ export default function HomePage() {
 
               </span>
             </Link>
-            <Link to="/" aria-label="Account" className="hover:text-accent transition-colors">
+            <button onClick={hadnleOnlick} aria-label="Account" className="hover:text-accent transition-colors cursor-pointer">
               <FiUser size={20} />
-            </Link>
+            </button>
+            
           </div>
         </div>
 
@@ -91,6 +152,8 @@ export default function HomePage() {
                   type="text"
                   placeholder="Search for products..."
                   autoFocus
+                   value={search}
+                   onChange={(e) => handleSearch(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-300 bg-white text-sm focus:outline-none focus:border-accent"
                 />
               </form>
@@ -113,20 +176,24 @@ export default function HomePage() {
       </header>
 
       {/* Page content */}
-      <main className="w-full h-[calc(100vh-138px)]">
+      <main className="w-full flex-1">
         <Routes>
           <Route path="/" element={<Home/>} />
           <Route path="/Flash-Deals" element={<h1>Flash-Deals page</h1>} />
-          <Route path="/Electronics" element={<h1>Electronics page</h1>} />
-          <Route path="/Fashion" element={<h1>Fashion page</h1>} />
-          <Route path="/Home-Kitchen" element={<h1>Home-Kitchen page</h1>} />
-          <Route path="/Beauty-care" element={<h1>Beauty-care page</h1>} />
-          <Route path="/Sports" element={<h1>Sports page</h1>} />
+          <Route path="/Electronics" element={<ElectronicsPage searchOpen={searchOpen}/>} />
+          <Route path="/Fashion" element={<FashionPage searchOpen={searchOpen}/>} />
+          <Route path="/Home-Kitchen" element={<KitchenPage searchOpen={searchOpen}/> } />
+          <Route path="/Beauty-care" element={<BeautyPage searchOpen={searchOpen}/>} />
+          <Route path="/Sports" element={<SportsPage searchOpen={searchOpen}/>} />
         <Route path="/overview/:productId" element={<ProductOverViewPage/>}/>
         <Route path="/cart" element={<CartPage/>}/>
         <Route path="/checkout" element={<CheckoutPage/>}/>
+        <Route path="/search" element={<SearchPage searchOpen={searchOpen} />} />
+        <Route path="/profile/*" element={<ProfilePage/>}/>
         </Routes>
       </main>
+
+      <Footer />
     </div>
-  );
+  ); 
 }
