@@ -2,14 +2,13 @@
 
 @import "tailwindcss";
 
-@theme{
+@theme {
 
     /* Colors */
     --color-primary: #f4f4f4;
     --color-secondary: #30364F;
     --color-accent: #A1321D;
-     --color-peach: #FFF1E8;
-
+    --color-peach: #FFF1E8;
 
     /* Fonts */
     --font-sans: "Inter", sans-serif;
@@ -20,4 +19,32 @@
   body {
     background-color: var(--color-primary);
   }
+}
+
+/* ---------- Image search: spinning colorful border ---------- */
+
+/* Lets the browser animate the gradient angle */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes spin-border {
+  to { --angle: 360deg; }
+}
+
+.glow-border {
+  padding: 3px;
+  border-radius: 1.75rem;
+  background: conic-gradient(from var(--angle), #4285F4, #34A853, #FBBC05, #EA4335, #4285F4);
+}
+
+.glow-border.spinning {
+  animation: spin-border 2s linear infinite;
+}
+
+/* Faster spin while the image is being identified */
+.glow-border.fast {
+  animation-duration: 0.8s;
 }
