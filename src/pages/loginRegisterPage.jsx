@@ -2,10 +2,12 @@ import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { FiArrowLeft, FiShield, FiTruck, FiRefreshCw, FiBell } from "react-icons/fi";
 import LoginPage from "./loginPage";
 import RegisterPage from "./registerPage";
+import FogetPasswordPage from "./FogetPasswordPgae";
 
 export default function LoginRegisterPage() {
   const location = useLocation();
   const isRegister = location.pathname.toLowerCase().includes("/register");
+  const isForgot = location.pathname.toLowerCase().includes("/foget-password");
 
   const tabClass = (active) =>
     `flex-1 text-center py-2.5 rounded text-[11px] font-semibold tracking-widest uppercase transition-colors ${
@@ -62,17 +64,20 @@ export default function LoginRegisterPage() {
           </div>
 
           {/* Right form panel */}
-          <div className="px-6 md:px-8 py-8">
+          <div className={`px-6 md:px-8 py-8 ${isForgot ? "flex flex-col justify-center" : ""}`}>
 
-            {/* Tabs */}
-            <div className="flex gap-1 p-1 bg-primary rounded-lg border border-black/5 mb-6">
-              <Link to="/login_register/login" className={tabClass(!isRegister)}>Sign In</Link>
-              <Link to="/login_register/register" className={tabClass(isRegister)}>Create Account</Link>
-            </div>
+            {/* Tabs - hidden on the forgot password page */}
+            {!isForgot && (
+              <div className="flex gap-1 p-1 bg-primary rounded-lg border border-black/5 mb-6">
+                <Link to="/login_register/login" className={tabClass(!isRegister)}>Sign In</Link>
+                <Link to="/login_register/register" className={tabClass(isRegister)}>Create Account</Link>
+              </div>
+            )}
 
             <Routes>
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
+              <Route path="foget-password" element={<FogetPasswordPage/>}/>
               <Route path="*" element={<Navigate to="login" replace />} />
             </Routes>
           </div>

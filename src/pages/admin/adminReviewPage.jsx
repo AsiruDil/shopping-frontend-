@@ -101,7 +101,7 @@ export default function AdminReviewPage() {
 										"Product ID",
 										"Rating",
 										"Message",
-										"Status",
+										"AI Prediction",
 										"Date",
 										"Actions",
 									].map((h) => (

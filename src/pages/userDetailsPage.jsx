@@ -134,7 +134,7 @@ export default function UserDetailsPage() {
                     <div className="bg-white rounded-xl border border-black/5 p-5 md:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
                         {user.image ? (
                             <img
-                                src={user.image}
+                                src={user.image} referrerPolicy="no-referrer"
                                 alt={user.firstName}
                                 className="w-20 h-20 rounded-full object-cover bg-white border border-black/5"
                             />

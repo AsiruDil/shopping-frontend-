@@ -85,7 +85,7 @@ export default function ReviewModel(props) {
 								</div>
 								<div>
 									<p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-										Status
+									  	Status
 									</p>
 									<span
 										className={
@@ -141,8 +141,9 @@ export default function ReviewModel(props) {
 										onChange={(e) => setStatus(e.target.value)}
 										className="px-3 py-2 bg-primary border border-gray-200 text-secondary rounded-lg text-sm focus:outline-none focus:border-accent"
 									>
-										<option value="Good">Good</option>
-										<option value="Bad">Bad</option>
+										<option value="GOOD">Good</option>
+										<option value="BAD">Bad</option>
+									<option value="NEUTRAL">Neutral</option>
 									</select>
 								</div>
 								<div className="flex flex-col">
@@ -156,6 +157,7 @@ export default function ReviewModel(props) {
 									>
 										<option value="true">Visible</option>
 										<option value="false">Hidden</option>
+										
 									</select>
 								</div>
 							</div>

@@ -14,6 +14,9 @@ import BeautyPage from "./beautyPage";
 import SportsPage from "./sportsPage";
 import ProfilePage from "./profilePage";
 import Footer from "../components/footer";
+import OurStoryPage from "./ourStoryPage";
+import ShippingPage from "./shippingPage";
+import NotFoundPage from "./notFoundPage";
 
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -136,7 +139,7 @@ export default function HomePage() {
     <div className="w-full min-h-screen flex flex-col bg-primary font-sans text-secondary">
       {/* Top promo bar */}
       <div className="w-full h-[30px] bg-accent text-white text-xs flex items-center justify-center">
-        Free shipping on orders over $99 · 30-day returns
+        Free shipping on orders over Rs.5000 · 30-day returns
       </div>
 
       {/* Navbar */}
@@ -301,6 +304,10 @@ export default function HomePage() {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/search" element={<SearchPage searchOpen={searchOpen || imageSearchOpen} />} />
           <Route path="/profile/*" element={<ProfilePage />} />
+          <Route path="/our-story" element={<OurStoryPage />} />
+          <Route path="/shipping-returns" element={<ShippingPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+
         </Routes>
       </main>
 

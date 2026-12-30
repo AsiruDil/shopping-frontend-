@@ -1,8 +1,10 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import { FcGoogle } from "react-icons/fc";
 import api from "../utils/api";
 import toast from "react-hot-toast";
+import { useGoogleLogin } from "@react-oauth/google";
 
 export default function LoginPage(){
 
@@ -10,6 +12,30 @@ export default function LoginPage(){
     const [password,setPassword]=useState("");
     const [showPassword,setShowPassword]=useState(false);
     const navigate=useNavigate();
+
+    const googlelogin=useGoogleLogin(
+        {
+            onSuccess:(response)=>{
+                api.post("/users/google-login",{
+                    token:response.access_token
+                }).then((response)=>{
+                    localStorage.setItem("token",response.data.token);
+                    toast.success("Login successfull");
+                    if(response.data.isAdmin){
+                        navigate("/admin")
+                    }else{
+                        navigate("/")
+                    }
+                }).catch(()=>{
+                    toast.error("Google login Faild");
+                })
+
+            },
+            onError:()=>{
+                toast.error("google login failed");
+            }
+        }
+    )
 
     function handleLogin(){
         api.post("/users/login",{
@@ -51,9 +77,9 @@ export default function LoginPage(){
 
             <div className="flex items-center justify-between mt-4 mb-1.5">
                 <label htmlFor="password" className={labelClass}>Password</label>
-                <button type="button" className="text-[11px] font-semibold text-accent hover:underline">
+                <Link to="/login_register/foget-password" className="text-[11px] font-semibold text-accent hover:underline">
                     Forgot password?
-                </button>
+                </Link>
             </div>
             <div className="relative">
                 <input
@@ -74,10 +100,7 @@ export default function LoginPage(){
                 </button>
             </div>
 
-            <label className="mt-4 flex items-center gap-2 text-xs text-secondary/80 cursor-pointer">
-                <input type="checkbox" defaultChecked className="accent-[#A1321D]" />
-                Keep me signed in
-            </label>
+        
 
             <button
                 type="button"
@@ -93,10 +116,14 @@ export default function LoginPage(){
                 <span className="flex-1 h-px bg-secondary/10"></span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-                <button type="button" className="h-10 rounded border border-secondary/15 bg-white text-xs font-medium hover:bg-secondary/5 transition-colors">Google</button>
-                <button type="button" className="h-10 rounded border border-secondary/15 bg-white text-xs font-medium hover:bg-secondary/5 transition-colors">Apple</button>
-            </div>
+            <button
+                type="button"
+                onClick={googlelogin}
+                className="cursor-pointer w-full h-11 flex items-center justify-center gap-3 rounded border border-secondary/15 bg-white text-sm font-medium text-secondary shadow-sm transition hover:bg-secondary/5 hover:border-secondary/30 active:scale-[0.99]"
+            >
+                <FcGoogle size={20}/>
+                Continue with Google
+            </button>
 
         </div>
     )

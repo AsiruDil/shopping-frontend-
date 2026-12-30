@@ -1,8 +1,10 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import { FcGoogle } from "react-icons/fc";
 import api from "../utils/api";
 import toast from "react-hot-toast";
+import { useGoogleLogin } from "@react-oauth/google";
 
 export default function RegisterPage(){
 
@@ -13,6 +15,30 @@ export default function RegisterPage(){
     const [confirmPassword,setConfirmPassword]=useState("");
     const [showPassword,setShowPassword]=useState(false);
     const navigate=useNavigate();
+
+    const googlelogin=useGoogleLogin(
+        {
+            onSuccess:(response)=>{
+                api.post("/users/google-login",{
+                    token:response.access_token
+                }).then((response)=>{
+                    localStorage.setItem("token",response.data.token);
+                    toast.success("Login successfull");
+                    if(response.data.isAdmin){
+                        navigate("/admin")
+                    }else{
+                        navigate("/")
+                    }
+                }).catch(()=>{
+                    toast.error("Google login Faild");
+                })
+
+            },
+            onError:()=>{
+                toast.error("google login failed");
+            }
+        }
+    )
 
     function handleRegister(){
         if(password!==confirmPassword){
@@ -50,7 +76,7 @@ export default function RegisterPage(){
                     <input
                         id="firstName"
                         type="text"
-                        placeholder="John"
+                        placeholder="Asiru"
                         onChange={(e)=>{ setFirstName(e.target.value) }}
                         value={firstName}
                         className={inputClass}
@@ -61,7 +87,7 @@ export default function RegisterPage(){
                     <input
                         id="lastName"
                         type="text"
-                        placeholder="Doe"
+                        placeholder="Dilshan"
                         onChange={(e)=>{ setLastName(e.target.value) }}
                         value={lastName}
                         className={inputClass}
@@ -115,6 +141,21 @@ export default function RegisterPage(){
                 className="cursor-pointer mt-6 w-full h-11 rounded bg-accent text-white text-xs font-bold tracking-wider uppercase transition hover:opacity-90 active:scale-[0.99]"
             >
                 Create Account
+            </button>
+
+            <div className="flex items-center gap-3 my-5">
+                <span className="flex-1 h-px bg-secondary/10"></span>
+                <span className="text-[10px] tracking-widest uppercase text-secondary/50">Or continue with</span>
+                <span className="flex-1 h-px bg-secondary/10"></span>
+            </div>
+
+            <button
+                type="button"
+                onClick={googlelogin}
+                className="cursor-pointer w-full h-11 flex items-center justify-center gap-3 rounded border border-secondary/15 bg-white text-sm font-medium text-secondary shadow-sm transition hover:bg-secondary/5 hover:border-secondary/30 active:scale-[0.99]"
+            >
+                <FcGoogle size={20}/>
+                Continue with Google
             </button>
 
         </div>

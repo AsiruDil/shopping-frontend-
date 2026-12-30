@@ -158,7 +158,7 @@ export default function Home() {
 
       {/* PROMO BANNER */}
       <section className="px-6 md:px-10 pb-10">
-        <div className="grid grid-cols-[45%_55%] rounded-xl overflow-hidden bg-peach border border-black/5">
+        <div className="grid grid-cols-[45%_55%] rounded-xl overflow-hidden bg-[#E9DDD0]/60   border border-black/5">
           <div className="flex flex-col justify-center px-6 md:px-12 py-8">
             <h2 className="font-heading font-medium text-xl sm:text-2xl md:text-4xl leading-tight text-secondary">
               Treat yourself to <br /> something beautiful.

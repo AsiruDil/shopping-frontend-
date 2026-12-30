@@ -39,6 +39,11 @@ export function CartProvider({ children }) {
 
         setCart(getCart());
     }
+    // Clear cart
+    function clearCart() {
+        localStorage.setItem("cart", "[]");
+        setCart([]);
+    }
 
     // Cart count
     const cartCount = cart.reduce(
@@ -57,7 +62,9 @@ export function CartProvider({ children }) {
                 cartTotal,
                 addToCart,
                 removeFromCart,
-                updateQuantity
+                updateQuantity,
+                updateQuantity,
+                clearCart
             }}
         >
             {children}
