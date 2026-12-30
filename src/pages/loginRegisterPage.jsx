@@ -57,7 +57,7 @@ export default function LoginRegisterPage() {
             />
 
             <ul className="mt-5 flex flex-col gap-2.5 text-xs text-secondary/80">
-              <li className="flex items-center gap-2.5"><FiTruck className="text-accent" size={15} /> Free express delivery on orders over $99</li>
+              <li className="flex items-center gap-2.5"><FiTruck className="text-accent" size={15} /> Free express delivery on orders over Rs.5000</li>
               <li className="flex items-center gap-2.5"><FiRefreshCw className="text-accent" size={15} /> 30-day hassle-free returns</li>
               <li className="flex items-center gap-2.5"><FiBell className="text-accent" size={15} /> Early access to daily flash deals</li>
             </ul>
